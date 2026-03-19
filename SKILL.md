@@ -1,6 +1,6 @@
 ---
 name: whoop-connect
-description: "WHOOP health data: recovery, sleep, HRV, strain, workout tracking and trend analysis. Trigger on any biometric or training readiness query."
+description: "Query and analyze WHOOP wearable data: recovery scores, sleep stages, HRV, strain, workouts, and body metrics with local trend analysis. Use when: user asks about recovery, sleep quality, HRV, heart rate, training readiness, workout stats, or any WHOOP/biometric data. NOT for: Apple Health, Oura, Garmin, or other non-WHOOP wearables."
 user-invocable: true
 metadata: {"openclaw":{"emoji":"💚","homepage":"https://github.com/Belugary/whoop-connect","requires":{"bins":["python3"],"env":["WHOOP_CLIENT_ID","WHOOP_CLIENT_SECRET"]},"primaryEnv":"WHOOP_CLIENT_ID","install":[{"kind":"uv","package":"requests flask"}]}}
 ---
