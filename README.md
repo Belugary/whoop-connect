@@ -1,6 +1,6 @@
 # 💚 whoop-connect
 
-Connect your WHOOP band to OpenClaw — let your AI agent understand your body and give advice based on real physiological data.
+Connect your WHOOP band to OpenClaw — let your AI agent fetch your recovery, sleep, HRV, strain, and workout data.
 
 [English](#install) | [中文](#安装)
 
@@ -33,18 +33,15 @@ Detailed walkthrough: [setup-guide.md](references/setup-guide.md)
 - "How's my recovery today?"
 - "How did I sleep last night?"
 - "Show my workouts this week"
-- "What's my HRV trend?"
-- "Should I train hard today?"
+- "What's my HRV this week?"
 - "Switch to Chinese" / "切换成中文"
 
 ## Features
 
-- **WHOOP → OpenClaw bridge** — your agent can read your body's real-time signals
+- **WHOOP → OpenClaw bridge** — your agent can read your WHOOP data
 - **Full WHOOP API v2** — recovery, sleep, workout, cycle, profile, body measurements
 - **Local SQLite storage** — `~/.whoop/whoop.db`, your data stays on your machine
-- **Trend analysis** — 10 metrics with statistical trend detection
 - **Bilingual** — English and 中文, switchable anytime
-- **Smart interpretation** — actionable training advice, not just numbers
 - **Real-time webhooks** — optional push notifications when data is ready
 - **Zero-config start** — auto-setup on first use
 
@@ -81,7 +78,7 @@ MIT-0
 
 # 💚 whoop-connect 中文说明
 
-把你的 WHOOP 手环接入 OpenClaw — 让 AI agent 读懂你的身体，基于真实生理数据给出建议。
+把你的 WHOOP 手环接入 OpenClaw — 让 AI agent 获取你的恢复、睡眠、HRV、Strain 和运动数据。
 
 ## 安装
 
@@ -110,18 +107,15 @@ WHOOP 没有公开 API。要让 agent 读取你的数据，需要在 WHOOP 开�
 - "今天恢复怎么样？"
 - "昨晚睡得好吗？"
 - "这周有什么运动？"
-- "HRV 趋势如何？"
-- "今天适合高强度训练吗？"
+- "这周 HRV 多少？"
 - "切换成英文" / "Switch to English"
 
 ## 功能特点
 
-- **WHOOP → OpenClaw 桥梁** — 让你的 agent 能读取身体的实时信号
+- **WHOOP → OpenClaw 桥梁** — 让你的 agent 能读取 WHOOP 数据
 - **完整 WHOOP API v2** — 恢复、睡眠、运动、日周期、个人资料、身体数据
 - **本地 SQLite 存储** — 数据保存在 `~/.whoop/whoop.db`，不上传任何地方
-- **趋势分析** — 10 项指标，自动检测趋势方向
 - **中英双语** — 随时切换
-- **智能解读** — 不只是数字，给出可执行的训练建议
 - **实时 Webhook** — 可选，数据就绪时主动推送
 - **零配置启动** — 首次使用自动引导设置
 

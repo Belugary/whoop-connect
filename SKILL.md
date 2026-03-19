@@ -1,13 +1,13 @@
 ---
 name: whoop-connect
-description: "Connect WHOOP wearable to OpenClaw — let your agent read your recovery, sleep, HRV, strain, and workout data to give advice based on how your body actually feels. Use when: user asks about recovery, sleep quality, HRV, training readiness, workout stats, or any WHOOP/biometric query. NOT for: Apple Health, Oura, Garmin, or other non-WHOOP devices."
+description: "Connect WHOOP wearable to OpenClaw — fetch and store recovery, sleep, HRV, strain, and workout data locally. Use when: user asks about recovery, sleep quality, HRV, heart rate, strain, workout stats, or any WHOOP data. NOT for: Apple Health, Oura, Garmin, or other non-WHOOP devices."
 user-invocable: true
 metadata: {"openclaw":{"emoji":"💚","homepage":"https://github.com/Belugary/whoop-connect","requires":{"bins":["python3"],"env":["WHOOP_CLIENT_ID","WHOOP_CLIENT_SECRET"]},"primaryEnv":"WHOOP_CLIENT_ID","install":[{"kind":"uv","package":"requests flask"}]}}
 ---
 
 # whoop-connect
 
-Connect your WHOOP band to OpenClaw so your agent can understand your body — recovery, sleep, HRV, strain, workouts — and give advice based on real physiological data.
+Connect your WHOOP band to OpenClaw so your agent can fetch your recovery, sleep, HRV, strain, and workout data.
 
 Setup (once)
 
@@ -29,15 +29,15 @@ Common commands
 - Last night's sleep: `python3 {baseDir}/scripts/whoop_client.py sleep --days 1`
 - Recent workouts: `python3 {baseDir}/scripts/whoop_client.py workout --days 7`
 - Weekly strain: `python3 {baseDir}/scripts/whoop_client.py cycle --days 7`
-- Trends overview: `python3 {baseDir}/scripts/whoop_client.py trends --days 7`
-- Single metric trend: `python3 {baseDir}/scripts/db.py trends --metric <name> --days N`
+- Multi-day summary: `python3 {baseDir}/scripts/whoop_client.py trends --days 7`
+- Single metric history: `python3 {baseDir}/scripts/db.py trends --metric <name> --days N`
 - Profile: `python3 {baseDir}/scripts/whoop_client.py profile`
 - Body measurements: `python3 {baseDir}/scripts/whoop_client.py body`
 - Force sync: `python3 {baseDir}/scripts/daily_sync.py --days 2`
 
 Use `--json` for raw data when combining multiple queries. Use `--days N` to match user's time range ("this week" = 7, "this month" = 30).
 
-Trend metrics: `recovery_score`, `hrv`, `resting_hr`, `spo2`, `skin_temp`, `strain`, `sleep_duration`, `sleep_efficiency`, `sleep_performance`, `respiratory_rate`
+Available metrics: `recovery_score`, `hrv`, `resting_hr`, `spo2`, `skin_temp`, `strain`, `sleep_duration`, `sleep_efficiency`, `sleep_performance`, `respiratory_rate`
 
 Settings
 
@@ -45,21 +45,9 @@ Settings
 - Show config: `python3 {baseDir}/scripts/setup.py --show`
 - Re-run wizard: `python3 {baseDir}/scripts/setup.py`
 
-Keys: `language` (en/zh), `detail_level` (compact/detailed), `units` (metric/imperial), `push_recovery`, `push_sleep`, `push_workout`, `trend_comparison`, `training_advice` (bool), `webhook_port` (int)
+Keys: `language` (en/zh), `detail_level` (compact/detailed), `units` (metric/imperial), `push_recovery`, `push_sleep`, `push_workout` (bool), `webhook_port` (int)
 
 Users may change settings in natural language (e.g. "switch to Chinese", "use detailed mode"). Map to `--set` accordingly.
-
-Response interpretation
-
-- Recovery 67%+ (green): train hard
-- Recovery 34-66% (yellow): moderate day
-- Recovery <34% (red): rest day
-- Sleep performance <70%: sleep debt accumulating
-- HRV trending down: possible overtraining
-- Strain >18: overreaching territory
-
-If `trend_comparison` on in config: compare today vs 7-day avg (e.g. "HRV 81ms, up from 7-day avg 61ms").
-If `training_advice` on: add actionable training suggestions.
 
 Webhook (optional)
 
