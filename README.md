@@ -1,6 +1,6 @@
 # 💚 whoop-connect
 
-Query and analyze WHOOP wearable data with your AI agent — recovery, sleep, HRV, strain, workouts, and trends, all stored locally.
+Connect your WHOOP band to OpenClaw — let your AI agent understand your body and give advice based on real physiological data.
 
 [English](#install) | [中文](#安装)
 
@@ -12,15 +12,21 @@ Query and analyze WHOOP wearable data with your AI agent — recovery, sleep, HR
 clawhub install whoop-connect
 ```
 
+## Why do I need a developer account?
+
+WHOOP doesn't have a public API. To let your agent read your data, you need to create a free developer app on WHOOP's platform (takes ~5 minutes). This gives you OAuth credentials so the skill can read **your own data only**. All data stays local — nothing is uploaded.
+
 ## Setup
 
-1. Go to [developer.whoop.com](https://developer.whoop.com) — sign in, create an app, get your Client ID and Client Secret
+1. Go to [developer.whoop.com](https://developer.whoop.com) — sign in with your WHOOP account, create an app, get Client ID and Client Secret
 2. Set environment variables:
    ```bash
    export WHOOP_CLIENT_ID="your_client_id"
    export WHOOP_CLIENT_SECRET="your_client_secret"
    ```
 3. Start using it — first run handles config and OAuth automatically
+
+Detailed walkthrough: [setup-guide.md](references/setup-guide.md)
 
 ## What you can ask
 
@@ -33,14 +39,20 @@ clawhub install whoop-connect
 
 ## Features
 
+- **WHOOP → OpenClaw bridge** — your agent can read your body's real-time signals
 - **Full WHOOP API v2** — recovery, sleep, workout, cycle, profile, body measurements
 - **Local SQLite storage** — `~/.whoop/whoop.db`, your data stays on your machine
 - **Trend analysis** — 10 metrics with statistical trend detection
 - **Bilingual** — English and 中文, switchable anytime
 - **Smart interpretation** — actionable training advice, not just numbers
 - **Real-time webhooks** — optional push notifications when data is ready
-- **Daily sync** — cron safety net for webhook reliability
 - **Zero-config start** — auto-setup on first use
+
+## Links
+
+- [WHOOP Developer Portal](https://developer.whoop.com)
+- [WHOOP API Documentation](https://developer.whoop.com/api)
+- [WHOOP Data Concepts](https://developer.whoop.com/docs/developing/user-data/recovery)
 
 ## File structure
 
@@ -69,7 +81,7 @@ MIT-0
 
 # 💚 whoop-connect 中文说明
 
-用 AI agent 查询和分析你的 WHOOP 数据 — 恢复、睡眠、HRV、Strain、运动，全部本地存储。
+把你的 WHOOP 手环接入 OpenClaw — 让 AI agent 读懂你的身体，基于真实生理数据给出建议。
 
 ## 安装
 
@@ -77,15 +89,21 @@ MIT-0
 clawhub install whoop-connect
 ```
 
+## 为什么需要开发者账号？
+
+WHOOP 没有公开 API。要让 agent 读取你的数据，需要在 WHOOP 开发者平台创建一个免费应用（大约 5 分钟）。这只会授权读取**你自己的数据**，所有数据存在本地，不会上传到任何地方。
+
 ## 配置
 
-1. 前往 [developer.whoop.com](https://developer.whoop.com)，登录并创建应用，获取 Client ID 和 Client Secret
+1. 前往 [developer.whoop.com](https://developer.whoop.com)，用你的 WHOOP 账号登录，创建应用，获取 Client ID 和 Client Secret
 2. 设置环境变量：
    ```bash
    export WHOOP_CLIENT_ID="你的_client_id"
    export WHOOP_CLIENT_SECRET="你的_client_secret"
    ```
 3. 直接使用 — 首次运行自动完成配置和授权
+
+详细步骤：[setup-guide.md](references/setup-guide.md)
 
 ## 你可以这样问
 
@@ -98,11 +116,17 @@ clawhub install whoop-connect
 
 ## 功能特点
 
+- **WHOOP → OpenClaw 桥梁** — 让你的 agent 能读取身体的实时信号
 - **完整 WHOOP API v2** — 恢复、睡眠、运动、日周期、个人资料、身体数据
 - **本地 SQLite 存储** — 数据保存在 `~/.whoop/whoop.db`，不上传任何地方
-- **趋势分析** — 10 项指标，自动检测上升/下降/稳定趋势
+- **趋势分析** — 10 项指标，自动检测趋势方向
 - **中英双语** — 随时切换
 - **智能解读** — 不只是数字，给出可执行的训练建议
 - **实时 Webhook** — 可选，数据就绪时主动推送
-- **每日同步** — 定时兜底，确保数据完整
 - **零配置启动** — 首次使用自动引导设置
+
+## 相关链接
+
+- [WHOOP 开发者平台](https://developer.whoop.com)
+- [WHOOP API 文档](https://developer.whoop.com/api)
+- [WHOOP 数据说明](https://developer.whoop.com/docs/developing/user-data/recovery)

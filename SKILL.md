@@ -1,20 +1,23 @@
 ---
 name: whoop-connect
-description: "Query and analyze WHOOP wearable data: recovery scores, sleep stages, HRV, strain, workouts, and body metrics with local trend analysis. Use when: user asks about recovery, sleep quality, HRV, heart rate, training readiness, workout stats, or any WHOOP/biometric data. NOT for: Apple Health, Oura, Garmin, or other non-WHOOP wearables."
+description: "Connect WHOOP wearable to OpenClaw — let your agent read your recovery, sleep, HRV, strain, and workout data to give advice based on how your body actually feels. Use when: user asks about recovery, sleep quality, HRV, training readiness, workout stats, or any WHOOP/biometric query. NOT for: Apple Health, Oura, Garmin, or other non-WHOOP devices."
 user-invocable: true
 metadata: {"openclaw":{"emoji":"💚","homepage":"https://github.com/Belugary/whoop-connect","requires":{"bins":["python3"],"env":["WHOOP_CLIENT_ID","WHOOP_CLIENT_SECRET"]},"primaryEnv":"WHOOP_CLIENT_ID","install":[{"kind":"uv","package":"requests flask"}]}}
 ---
 
 # whoop-connect
 
-WHOOP health data with local SQLite storage, trend analysis, and optional real-time webhook ingestion.
+Connect your WHOOP band to OpenClaw so your agent can understand your body — recovery, sleep, HRV, strain, workouts — and give advice based on real physiological data.
 
 Setup (once)
 
-- Register at https://developer.whoop.com, create an app, get Client ID and Client Secret
+WHOOP does not have a public API. To access your own data, you need to register a personal developer app (free, takes 5 minutes). This gives you OAuth credentials so the skill can read your data on your behalf. All data stays local in `~/.whoop/whoop.db` — nothing is uploaded anywhere.
+
+- Register at https://developer.whoop.com (sign in with your WHOOP account, create an app, get Client ID and Client Secret). Full walkthrough: `{baseDir}/references/setup-guide.md`
 - Set env vars: `WHOOP_CLIENT_ID`, `WHOOP_CLIENT_SECRET`
-- First invocation auto-creates config (`~/.whoop/config.json`) and runs OAuth (`~/.whoop/token.json`)
-- Full guide: `{baseDir}/references/setup-guide.md`
+- First invocation auto-creates config and runs OAuth
+
+**When env vars are missing**, explain to the user: "WHOOP requires a free developer account to access your data via API. It takes about 5 minutes — I can walk you through it step by step." Then follow `{baseDir}/references/setup-guide.md`.
 
 If config missing: `python3 {baseDir}/scripts/setup.py --init`, then ask user's language and `python3 {baseDir}/scripts/setup.py --set language=zh` (or `en`).
 If token missing: `python3 {baseDir}/scripts/whoop_client.py auth`.
@@ -85,3 +88,5 @@ References
 - `{baseDir}/references/setup-guide.md` — New user onboarding + webhook setup
 - `{baseDir}/references/api-reference.md` — WHOOP API v2 field documentation
 - `{baseDir}/references/webhook-events.md` — Webhook event types and payload format
+- WHOOP Developer Docs: https://developer.whoop.com/docs/developing/user-data/recovery
+- WHOOP API Reference: https://developer.whoop.com/api

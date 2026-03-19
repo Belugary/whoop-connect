@@ -1,5 +1,14 @@
 # WHOOP Connect Setup Guide
 
+## Why do I need a developer account?
+
+WHOOP doesn't have a public API — you can't just pull your data with a simple request. To let your AI agent read your recovery, sleep, and workout data, you need to create a free "developer app" on WHOOP's platform. This gives you a pair of credentials (Client ID + Client Secret) that authorize the skill to access **your own data only**, using the industry-standard OAuth protocol.
+
+- It's free and takes about 5 minutes
+- You're only granting **read access** to your own account
+- Your data is stored locally in `~/.whoop/whoop.db` — nothing is uploaded anywhere
+- You can revoke access anytime from the WHOOP developer dashboard
+
 ## Step 1: Register as WHOOP Developer (5 minutes)
 
 1. Go to https://developer.whoop.com
