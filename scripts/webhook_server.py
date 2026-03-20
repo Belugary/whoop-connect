@@ -4,13 +4,31 @@
 import json
 import os
 import sys
+import time
 from flask import Flask, request, jsonify
 
-from whoop_client import WhoopClient
+from whoop_client import WhoopClient, DailyLimitExceeded
 from formatters import format_recovery, format_sleep, format_workout
 
 app = Flask(__name__)
 client = None
+
+CONFIG_PATH = os.path.expanduser("~/.whoop/config.json")
+WEBHOOK_HEARTBEAT_PATH = os.path.expanduser("~/.whoop/webhook_heartbeat")
+
+
+def _load_config():
+    if os.path.exists(CONFIG_PATH):
+        with open(CONFIG_PATH) as f:
+            return json.load(f)
+    return {}
+
+
+def _touch_heartbeat():
+    """Update heartbeat file so auto_sync knows webhook is alive."""
+    os.makedirs(os.path.dirname(WEBHOOK_HEARTBEAT_PATH), exist_ok=True)
+    with open(WEBHOOK_HEARTBEAT_PATH, "w") as f:
+        f.write(str(time.time()))
 
 
 def get_client():
@@ -26,6 +44,7 @@ def webhook():
 
     WHOOP sends event notifications (not full data).
     On receipt, we fetch the complete data via the API.
+    Respects push_* config flags and updates heartbeat.
     """
     payload = request.get_json(silent=True)
     if not payload:
@@ -37,25 +56,36 @@ def webhook():
     trace_id = payload.get("trace_id")
 
     log_prefix = f"[webhook] {event_type} trace={trace_id}"
+    _touch_heartbeat()
+
+    config = _load_config()
 
     try:
         c = get_client()
 
         if event_type == "recovery.updated":
-            # id is cycle_id for recovery events
             data = c.get_recovery_for_cycle(resource_id)
-            output = format_recovery(data)
-            print(output, flush=True)
+            if config.get("push_recovery", True):
+                output = format_recovery(data)
+                print(output, flush=True)
+            else:
+                print(f"{log_prefix} received (push_recovery=off, stored only)", flush=True)
 
         elif event_type == "sleep.updated":
             data = c.get_sleep_by_id(resource_id)
-            output = format_sleep(data)
-            print(output, flush=True)
+            if config.get("push_sleep", True):
+                output = format_sleep(data)
+                print(output, flush=True)
+            else:
+                print(f"{log_prefix} received (push_sleep=off, stored only)", flush=True)
 
         elif event_type == "workout.updated":
             data = c.get_workout_by_id(resource_id)
-            output = format_workout(data)
-            print(output, flush=True)
+            if config.get("push_workout", True):
+                output = format_workout(data)
+                print(output, flush=True)
+            else:
+                print(f"{log_prefix} received (push_workout=off, stored only)", flush=True)
 
         elif event_type in ("recovery.deleted", "sleep.deleted", "workout.deleted"):
             print(f"{log_prefix} resource_id={resource_id} — deleted", flush=True)
@@ -63,6 +93,9 @@ def webhook():
         else:
             print(f"{log_prefix} unknown event type, ignoring", flush=True)
 
+    except DailyLimitExceeded as e:
+        print(f"{log_prefix} {e}", flush=True)
+        return jsonify({"error": "daily API limit reached"}), 429
     except Exception as e:
         print(f"{log_prefix} error: {e}", flush=True)
         return jsonify({"error": str(e)}), 500

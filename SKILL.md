@@ -34,6 +34,9 @@ Common commands
 - Profile: `python3 {baseDir}/scripts/whoop_client.py profile`
 - Body measurements: `python3 {baseDir}/scripts/whoop_client.py body`
 - Force sync: `python3 {baseDir}/scripts/daily_sync.py --days 2`
+- Start auto-sync daemon: `python3 {baseDir}/scripts/auto_sync.py`
+- Single sync check: `python3 {baseDir}/scripts/auto_sync.py --once`
+- Auto-sync with custom interval: `python3 {baseDir}/scripts/auto_sync.py --interval 10`
 
 Use `--json` for raw data when combining multiple queries. Use `--days N` to match user's time range ("this week" = 7, "this month" = 30).
 
@@ -45,13 +48,24 @@ Settings
 - Show config: `python3 {baseDir}/scripts/setup.py --show`
 - Re-run wizard: `python3 {baseDir}/scripts/setup.py`
 
-Keys: `language` (en/zh), `detail_level` (compact/detailed), `units` (metric/imperial), `push_recovery`, `push_sleep`, `push_workout` (bool), `webhook_port` (int)
+Keys: `language` (en/zh), `detail_level` (compact/detailed), `units` (metric/imperial), `push_recovery`, `push_sleep`, `push_workout`, `webhook_enabled` (bool), `webhook_port` (int), `sync_interval` (int, minutes — polling interval when webhook is off, default 5), `sync_interval_webhook` (int, minutes — fallback interval when webhook is on, default 20), `daily_api_limit` (int, default 10000)
 
 Users may change settings in natural language (e.g. "switch to Chinese", "use detailed mode"). Map to `--set` accordingly.
 
+Auto-sync
+
+The skill supports automatic data syncing with adaptive intervals:
+
+- **No webhook**: polls WHOOP API every `sync_interval` minutes (default 5) as the primary data source
+- **Webhook enabled**: webhook delivers real-time events; auto-sync polls every `sync_interval_webhook` minutes (default 20) as fallback
+- **Dedup**: only new, scored records trigger notifications; already-seen data is silently skipped
+- **API guard**: tracks daily API calls and pauses when `daily_api_limit` (default 10,000) is reached
+- Start daemon: `python3 {baseDir}/scripts/auto_sync.py`
+- Single check: `python3 {baseDir}/scripts/auto_sync.py --once`
+
 Webhook (optional)
 
-The skill works on-demand by default. For real-time push notifications, set up webhooks — see `{baseDir}/references/setup-guide.md` § "Optional: Webhook Setup". A daily sync cron is recommended as safety net when webhooks are configured.
+For real-time push, set up webhooks — see `{baseDir}/references/setup-guide.md` § "Optional: Webhook Setup". Set `webhook_enabled=true` in config. The webhook server writes a heartbeat file so auto-sync can detect if webhook is healthy and reduce polling frequency automatically.
 
 Notes
 

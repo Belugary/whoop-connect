@@ -127,6 +127,11 @@ def _init_tables(conn):
             updated_at TEXT DEFAULT (datetime('now'))
         );
 
+        CREATE TABLE IF NOT EXISTS api_call_log (
+            date TEXT PRIMARY KEY,
+            call_count INTEGER DEFAULT 0
+        );
+
         CREATE INDEX IF NOT EXISTS idx_recovery_created ON recovery(created_at);
         CREATE INDEX IF NOT EXISTS idx_sleep_start ON sleep(start);
         CREATE INDEX IF NOT EXISTS idx_workout_start ON workout(start);
@@ -249,6 +254,30 @@ def upsert_body(conn, data):
     """, (data.get("user_id", 0), data["height_meter"],
           data["weight_kilogram"], data["max_heart_rate"]))
     conn.commit()
+
+
+# --- API call tracking ---
+
+def get_daily_api_calls(conn, date_str=None):
+    """Get the number of API calls made today."""
+    if date_str is None:
+        date_str = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d")
+    row = conn.execute(
+        "SELECT call_count FROM api_call_log WHERE date = ?", (date_str,)
+    ).fetchone()
+    return row["call_count"] if row else 0
+
+
+def increment_api_calls(conn, count=1, date_str=None):
+    """Increment the daily API call counter. Returns new total."""
+    if date_str is None:
+        date_str = datetime.now(tz=timezone.utc).strftime("%Y-%m-%d")
+    conn.execute("""
+        INSERT INTO api_call_log (date, call_count) VALUES (?, ?)
+        ON CONFLICT(date) DO UPDATE SET call_count = call_count + ?
+    """, (date_str, count, count))
+    conn.commit()
+    return get_daily_api_calls(conn, date_str)
 
 
 # --- Trend queries ---

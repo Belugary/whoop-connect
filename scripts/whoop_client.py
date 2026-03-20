@@ -12,7 +12,7 @@ from urllib.parse import urlencode, urlparse, parse_qs
 
 import requests
 
-from db import get_db, upsert_recovery, upsert_sleep, upsert_workout, upsert_cycle, upsert_profile, upsert_body
+from db import get_db, upsert_recovery, upsert_sleep, upsert_workout, upsert_cycle, upsert_profile, upsert_body, get_daily_api_calls, increment_api_calls
 from formatters import format_recovery, format_sleep, format_workout, format_cycle, format_profile, format_trends
 
 BASE_URL = "https://api.prod.whoop.com/developer"
@@ -26,6 +26,11 @@ TOKEN_PATH = os.path.join(TOKEN_DIR, "token.json")
 ALL_SCOPES = "offline read:profile read:body_measurement read:cycles read:recovery read:sleep read:workout"
 
 
+class DailyLimitExceeded(Exception):
+    """Raised when daily API call limit is reached."""
+    pass
+
+
 class WhoopClient:
     def __init__(self):
         self.client_id = os.environ.get("WHOOP_CLIENT_ID")
@@ -35,6 +40,39 @@ class WhoopClient:
             sys.exit(1)
         self.session = requests.Session()
         self._load_token()
+        self._daily_limit = self._load_daily_limit()
+
+    def _load_daily_limit(self):
+        config_path = os.path.join(TOKEN_DIR, "config.json")
+        if os.path.exists(config_path):
+            with open(config_path) as f:
+                return json.load(f).get("daily_api_limit", 10000)
+        return 10000
+
+    def _check_api_limit(self):
+        """Check if daily API limit has been reached. Raises DailyLimitExceeded."""
+        conn = get_db()
+        count = get_daily_api_calls(conn)
+        conn.close()
+        if count >= self._daily_limit:
+            raise DailyLimitExceeded(
+                f"Daily API limit reached ({count}/{self._daily_limit}). "
+                f"Resets at UTC midnight."
+            )
+
+    def _track_api_call(self):
+        """Increment the daily API call counter."""
+        conn = get_db()
+        new_total = increment_api_calls(conn)
+        conn.close()
+        return new_total
+
+    def get_api_usage(self):
+        """Return current daily API usage stats."""
+        conn = get_db()
+        count = get_daily_api_calls(conn)
+        conn.close()
+        return {"used": count, "limit": self._daily_limit, "remaining": self._daily_limit - count}
 
     def _load_token(self):
         self.token = None
@@ -72,18 +110,22 @@ class WhoopClient:
         self._save_token(resp.json())
 
     def _request(self, method, path, **kwargs):
+        self._check_api_limit()
         if self._is_expired():
             self._refresh()
         headers = {"Authorization": f"Bearer {self.token['access_token']}"}
         resp = self.session.request(method, f"{BASE_URL}{path}", headers=headers, **kwargs)
+        self._track_api_call()
         if resp.status_code == 401:
             self._refresh()
             headers = {"Authorization": f"Bearer {self.token['access_token']}"}
             resp = self.session.request(method, f"{BASE_URL}{path}", headers=headers, **kwargs)
+            self._track_api_call()
         if resp.status_code == 429:
             retry_after = int(resp.headers.get("Retry-After", 5))
             time.sleep(retry_after)
             resp = self.session.request(method, f"{BASE_URL}{path}", headers=headers, **kwargs)
+            self._track_api_call()
         resp.raise_for_status()
         return resp.json()
 

@@ -17,7 +17,11 @@ DEFAULT_CONFIG = {
     "trend_comparison": True,
     "training_advice": True,
     "units": "metric",
+    "webhook_enabled": False,
     "webhook_port": 9876,
+    "sync_interval": 5,
+    "sync_interval_webhook": 20,
+    "daily_api_limit": 10000,
 }
 
 LABELS = {
@@ -31,7 +35,11 @@ LABELS = {
         "trend_comparison": "Include 7-day trend comparison in push messages",
         "training_advice": "Auto-suggest training intensity based on Recovery",
         "units": "Units",
+        "webhook_enabled": "Webhook enabled (requires public HTTPS endpoint)",
         "webhook_port": "Webhook server port",
+        "sync_interval": "Sync interval (minutes, used when webhook is off)",
+        "sync_interval_webhook": "Sync interval when webhook is on (minutes, fallback)",
+        "daily_api_limit": "Daily API call limit",
         "saved": "Configuration saved to",
         "current": "Current configuration:",
         "choose": "Choose",
@@ -49,7 +57,11 @@ LABELS = {
         "trend_comparison": "推送消息中包含 7 天趋势对比",
         "training_advice": "根据 Recovery 自动建议训练强度",
         "units": "单位制",
+        "webhook_enabled": "启用 Webhook（需要公网 HTTPS 端点）",
         "webhook_port": "Webhook 服务端口",
+        "sync_interval": "同步间隔（分钟，Webhook 未启用时使用）",
+        "sync_interval_webhook": "Webhook 启用时的同步间隔（分钟，兜底）",
+        "daily_api_limit": "每日 API 调用上限",
         "saved": "配置已保存到",
         "current": "当前配置：",
         "choose": "选择",
@@ -178,10 +190,33 @@ def run_wizard():
         default=config["units"],
     )
 
-    # Webhook port
-    config["webhook_port"] = ask_int(
-        (L("enter_port") if lang == "zh" else "Webhook server port") + f" ({L('default')}: {DEFAULT_CONFIG['webhook_port']})",
-        default=config["webhook_port"],
+    # Webhook
+    config["webhook_enabled"] = ask_bool(
+        L("webhook_enabled") + "?", default=config["webhook_enabled"]
+    )
+
+    if config["webhook_enabled"]:
+        config["webhook_port"] = ask_int(
+            (L("enter_port") if lang == "zh" else "Webhook server port") + f" ({L('default')}: {DEFAULT_CONFIG['webhook_port']})",
+            default=config["webhook_port"],
+        )
+
+    # Sync interval
+    config["sync_interval"] = ask_int(
+        L("sync_interval") + f" ({L('default')}: {DEFAULT_CONFIG['sync_interval']})",
+        default=config["sync_interval"],
+    )
+
+    if config["webhook_enabled"]:
+        config["sync_interval_webhook"] = ask_int(
+            L("sync_interval_webhook") + f" ({L('default')}: {DEFAULT_CONFIG['sync_interval_webhook']})",
+            default=config["sync_interval_webhook"],
+        )
+
+    # Daily API limit
+    config["daily_api_limit"] = ask_int(
+        L("daily_api_limit") + f" ({L('default')}: {DEFAULT_CONFIG['daily_api_limit']})",
+        default=config["daily_api_limit"],
     )
 
     save_config(config)
